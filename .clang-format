@@ -1,0 +1,34 @@
+BasedOnStyle: Google
+
+# 缩进设置
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# 访问修饰符不缩进
+AccessModifierOffset: -4
+
+# 强缩进设置
+IndentCaseLabels: true
+IndentGotoLabels: false
+IndentPPDirectives: AfterHash
+
+# 换行设置
+ColumnLimit: 300
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: false
+
+# 括号换行设置
+BreakBeforeBraces: Allman
+
+# 指针与引用的对齐方式
+PointerAlignment: Left
+
+# 其他格式设置
+Cpp11BracedListStyle: false
+Standard: c++17
+SortIncludes: true
+# 命名空间成员缩进
+IndentNamespaceMembers: true

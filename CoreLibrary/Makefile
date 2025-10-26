@@ -2,12 +2,12 @@
 
 # 编译器设置
 CXX = g++
-CXXFLAGS = -std=c++17 -fPIC -Iinclude
+CXXFLAGS = -std=c++20 -fPIC -I.
 AR = ar
 ARFLAGS = rcs
 
 # 源文件（这里添加实际的源文件）
-SRCS = src/Plugin.cpp
+SRCS = Plugin/Plugin.cpp Plugin/PluginFactory.cpp Plugin/PluginManager.cpp 
 OBJS = $(SRCS:.cpp=.o)
 
 # 目标库
