@@ -1,0 +1,315 @@
+graph TB
+    subgraph "客户端集群"
+        Client1[游戏客户端1]
+        Client2[游戏客户端2]
+        ClientN[游戏客户端N]
+    end
+    
+    subgraph "分布式服务治理层"
+        subgraph "服务注册中心"
+            Registry[服务注册中心<br/>Consul/Etcd/Zookeeper]
+            ServiceDiscovery[服务发现]
+            HealthCheck[健康检查]
+        end
+        
+        subgraph "配置中心"
+            ConfigCenter[配置中心]
+            ConfigSync[配置同步]
+            ConfigWatch[配置监听]
+        end
+        
+        subgraph "负载均衡"
+            LoadBalancer[负载均衡器]
+            RouterPolicy[路由策略<br/>轮询/一致性Hash/权重]
+            SessionMgr[会话保持]
+        end
+        
+        subgraph "分布式协调"
+            DistLock[分布式锁]
+            Election[选举服务]
+            Barrier[分布式屏障]
+        end
+    end
+    
+    subgraph "游戏服务器集群"
+        subgraph "Gateway网关集群"
+            GW1[Gateway-1<br/>网关服务器]
+            GW2[Gateway-2<br/>网关服务器]
+            GWN[Gateway-N<br/>网关服务器]
+        end
+        
+        subgraph "Game服务器集群"
+            subgraph "Game-Server-1"
+                GS1_App[BaseApplication-1]
+                GS1_Plugin[Plugin Layer-1]
+                GS1_Stub[Stub Layer-1]
+            end
+            
+            subgraph "Game-Server-2"
+                GS2_App[BaseApplication-2]
+                GS2_Plugin[Plugin Layer-2]
+                GS2_Stub[Stub Layer-2]
+            end
+            
+            subgraph "Game-Server-N"
+                GSN_App[BaseApplication-N]
+                GSN_Plugin[Plugin Layer-N]
+                GSN_Stub[Stub Layer-N]
+            end
+        end
+        
+        subgraph "功能服务器集群"
+            subgraph "Login-Server集群"
+                Login1[LoginServer-1]
+                Login2[LoginServer-2]
+            end
+            
+            subgraph "Chat-Server集群"
+                Chat1[ChatServer-1]
+                Chat2[ChatServer-2]
+            end
+            
+            subgraph "Match-Server集群"
+                Match1[MatchServer-1]
+                Match2[MatchServer-2]
+            end
+        end
+    end
+    
+    subgraph "BaseApplication 基础应用层"
+        subgraph "分布式通信模块"
+            ClusterMgr[集群管理器]
+            NodeInfo[节点信息]
+            Heartbeat[心跳检测]
+        end
+        
+        subgraph "RPC框架"
+            RPCServer[RPC服务端]
+            RPCClient[RPC客户端]
+            RPCRegistry[RPC注册表]
+            Serializer[序列化器]
+        end
+        
+        subgraph "消息总线"
+            MsgBus[消息总线]
+            PubSub[发布订阅]
+            MsgQueue[消息队列]
+        end
+        
+        subgraph "插件管理系统"
+            PluginLoader[插件加载器]
+            PluginMgr[插件管理器]
+            HotReload[热重载]
+        end
+        
+        subgraph "核心循环"
+            MainLoop[主循环]
+            NetLoop[网络循环]
+            UpdateLoop[逻辑更新]
+        end
+        
+        subgraph "网络框架"
+            NetManager[网络管理器]
+            ConnMgr[连接管理器]
+        end
+        
+        subgraph "数据访问层"
+            DBProxy[数据库代理]
+            CacheProxy[缓存代理]
+            DataSync[数据同步]
+        end
+    end
+    
+    subgraph "Plugin 功能插件层"
+        LoginPlugin[LoginPlugin.so]
+        ScenePlugin[ScenePlugin.so]
+        PlayerPlugin[PlayerPlugin.so]
+        CombatPlugin[CombatPlugin.so]
+        ChatPlugin[ChatPlugin.so]
+        GuildPlugin[GuildPlugin.so]
+        
+        IPlugin[IPlugin接口]
+    end
+    
+    subgraph "Stub 桩代理层"
+        C2S[Client to Server]
+        S2C[Server to Client]
+        MsgDispatcher[消息分发器]
+        RespBuilder[响应构建器]
+        
+        ProtoCodec[协议编解码]
+    end
+    
+    subgraph "分布式数据层"
+        subgraph "缓存集群"
+            Redis1[(Redis主)]
+            Redis2[(Redis从)]
+            RedisCluster[(Redis Cluster)]
+        end
+        
+        subgraph "数据库集群"
+            MySQL1[(MySQL主)]
+            MySQL2[(MySQL从)]
+            MySQL3[(MySQL分片1)]
+            MySQL4[(MySQL分片2)]
+        end
+        
+        subgraph "消息队列集群"
+            Kafka[Kafka集群]
+            RabbitMQ[RabbitMQ集群]
+        end
+    end
+    
+    subgraph "自定义标准库 Core Library"
+        SmartPtr[智能指针]
+        Vector[容器库]
+        Object[对象系统]
+        Event[事件系统]
+        Task[异步编程]
+        Timer[工具组件]
+    end
+    
+    %% 客户端到网关
+    Client1 & Client2 & ClientN --> LoadBalancer
+    LoadBalancer --> GW1 & GW2 & GWN
+    
+    %% 网关到游戏服务器
+    GW1 --> GS1_App
+    GW2 --> GS2_App
+    GWN --> GSN_App
+    
+    %% 服务注册
+    GW1 & GW2 & GWN -.->|注册| Registry
+    GS1_App & GS2_App & GSN_App -.->|注册| Registry
+    Login1 & Login2 -.->|注册| Registry
+    Chat1 & Chat2 -.->|注册| Registry
+    Match1 & Match2 -.->|注册| Registry
+    
+    %% 服务发现
+    LoadBalancer --> ServiceDiscovery
+    ServiceDiscovery --> Registry
+    
+    %% 健康检查
+    Registry --> HealthCheck
+    HealthCheck -.->|检查| GW1 & GS1_App & Login1
+    
+    %% 配置中心
+    ConfigCenter --> ConfigSync
+    ConfigSync -.->|推送| GS1_App & GS2_App & GSN_App
+    ConfigWatch --> ConfigCenter
+    
+    %% 分布式协调
+    GS1_App --> DistLock
+    GS2_App --> Election
+    GSN_App --> Barrier
+    
+    %% 路由策略
+    LoadBalancer --> RouterPolicy
+    RouterPolicy --> SessionMgr
+    
+    %% Game Server内部结构
+    GS1_App --> GS1_Stub
+    GS1_Stub --> GS1_Plugin
+    
+    GS2_App --> GS2_Stub
+    GS2_Stub --> GS2_Plugin
+    
+    GSN_App --> GSN_Stub
+    GSN_Stub --> GSN_Plugin
+    
+    %% BaseApplication详细结构
+    GS1_App --> ClusterMgr
+    ClusterMgr --> NodeInfo
+    ClusterMgr --> Heartbeat
+    
+    ClusterMgr --> RPCServer
+    ClusterMgr --> RPCClient
+    RPCClient --> RPCRegistry
+    RPCServer --> Serializer
+    
+    ClusterMgr --> MsgBus
+    MsgBus --> PubSub
+    MsgBus --> MsgQueue
+    
+    GS1_App --> PluginLoader
+    PluginLoader --> PluginMgr
+    PluginMgr --> HotReload
+    
+    GS1_App --> MainLoop
+    MainLoop --> NetLoop
+    MainLoop --> UpdateLoop
+    
+    NetLoop --> NetManager
+    NetManager --> ConnMgr
+    
+    GS1_App --> DBProxy
+    GS1_App --> CacheProxy
+    CacheProxy --> DataSync
+    
+    %% 插件层
+    PluginLoader -.->|加载| LoginPlugin
+    PluginLoader -.->|加载| ScenePlugin
+    PluginLoader -.->|加载| PlayerPlugin
+    PluginLoader -.->|加载| CombatPlugin
+    PluginLoader -.->|加载| ChatPlugin
+    PluginLoader -.->|加载| GuildPlugin
+    
+    LoginPlugin & ScenePlugin & PlayerPlugin -.->|实现| IPlugin
+    
+    %% Stub层
+    GS1_Stub --> C2S
+    GS1_Stub --> S2C
+    C2S --> MsgDispatcher
+    S2C --> RespBuilder
+    C2S -.->|使用| ProtoCodec
+    
+    MsgDispatcher --> LoginPlugin
+    MsgDispatcher --> ScenePlugin
+    ScenePlugin --> RespBuilder
+    
+    %% 跨服RPC通信
+    GS1_Plugin -.->|RPC| RPCClient
+    RPCClient -.->|服务发现| ServiceDiscovery
+    RPCClient -->|调用| GS2_App
+    RPCClient -->|调用| Login1
+    RPCClient -->|调用| Chat1
+    
+    %% 跨服消息总线
+    GS1_Plugin -.->|发布| PubSub
+    PubSub --> Kafka
+    Kafka --> GS2_Plugin
+    
+    %% 数据层访问
+    DBProxy --> MySQL1
+    MySQL1 -.->|主从复制| MySQL2
+    MySQL1 -.->|分片| MySQL3 & MySQL4
+    
+    CacheProxy --> Redis1
+    Redis1 -.->|主从复制| Redis2
+    CacheProxy --> RedisCluster
+    
+    DataSync --> Kafka
+    
+    %% 使用标准库
+    ClusterMgr -.->|使用| Object
+    RPCClient -.->|使用| Task
+    MsgBus -.->|使用| Event
+    PluginLoader -.->|使用| SmartPtr
+    LoginPlugin -.->|使用| Vector
+    ScenePlugin -.->|使用| Timer
+    
+    style Client1 fill:#e1f5ff
+    style Registry fill:#ffe1e1
+    style ConfigCenter fill:#ffe8e8
+    style LoadBalancer fill:#fff0e1
+    style DistLock fill:#f0e1ff
+    style GW1 fill:#fff9e1
+    style GS1_App fill:#e1f0ff
+    style Login1 fill:#f0f0e1
+    style ClusterMgr fill:#ffe1f0
+    style RPCServer fill:#f0ffe1
+    style MsgBus fill:#e1fff0
+    style LoginPlugin fill:#ffeaea
+    style Redis1 fill:#eaffea
+    style MySQL1 fill:#eae1ff
+    style Kafka fill:#ffefe1

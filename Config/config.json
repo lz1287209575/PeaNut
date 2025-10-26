@@ -1,0 +1,32 @@
+{
+  "application": {
+    "name": "PeaNut Engine",
+    "version": "1.0.0",
+    "debug": true
+  },
+  "pluginSystem": {
+    "pluginsDirectory": "../Binaries/Plugins",
+    "autoLoadPlugins": true,
+    "plugins": [
+      "LoginServer",
+      "ChatServer",
+      "MatchServer",
+      "Gateway"
+    ]
+  },
+  "network": {
+    "port": 8080,
+    "maxConnections": 1000,
+    "bufferSize": 8192
+  },
+  "logging": {
+    "enabled": true,
+    "level": "INFO",
+    "file": "../Logs/engine.log"
+  },
+  "serviceHub": {
+    "host": "localhost",
+    "port": 9000,
+    "heartbeatInterval": 5000
+  }
+}
